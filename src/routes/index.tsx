@@ -146,7 +146,7 @@ function AboutBody() {
       <p>Welcome and thank you for participating in this assessment.</p>
       <p>
         This study is being conducted by <strong>K</strong>, a Master of Arts (M.A.)
-        Applied Psychology student in AMITY UNIVERCITY RAIPUR, as part of an academic research project. The purpose of this
+        Applied Psychology student in AMITY UNIVERSITY RAIPUR, as part of an academic research project. The purpose of this
         research is to examine the relationship between user engagement, interest, enjoyment,
         motivation, and overall experience while completing a psychological assessment presented
         in a gamified format.
