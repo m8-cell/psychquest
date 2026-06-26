@@ -1,7 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import forest from "@/assets/scene-forest.jpg";
+import lake from "@/assets/scene-lake.jpg";
+import mountain from "@/assets/scene-mountain.jpg";
 import cottage from "@/assets/scene-cottage.jpg";
-import { ASSESSMENT, type Answers } from "@/lib/assessment";
+import { type Answers } from "@/lib/assessment";
+import { HomeButton } from "@/components/HomeButton";
+import { KEYS, readJSON, writeJSON, getDurationMs, loadAssessment, clearProgress, type Participant } from "@/lib/storage";
+import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/complete")({
   head: () => ({
@@ -13,54 +19,223 @@ export const Route = createFileRoute("/complete")({
   component: Complete,
 });
 
+const SCENES = [forest, lake, mountain];
+
 function Complete() {
+  const assessment = useMemo(() => loadAssessment(), []);
   const [answers, setAnswers] = useState<Answers>({});
   const [name, setName] = useState<string>("traveler");
+  const [saved, setSaved] = useState(false);
+  const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [ended, setEnded] = useState(false);
+  const [creditsPhase, setCreditsPhase] = useState<"scrolling" | "empty" | "nudge" | "catWalking">("scrolling");
 
   useEffect(() => {
-    const a = sessionStorage.getItem("pq_answers");
-    const p = sessionStorage.getItem("pq_participant");
-    if (a) setAnswers(JSON.parse(a));
-    if (p) {
-      try {
-        const parsed = JSON.parse(p);
-        if (parsed.fullName) setName(parsed.fullName.split(" ")[0]);
-      } catch {}
+    const parsedAnswers = readJSON<Answers>(KEYS.answers, {});
+    const parsedParticipant = readJSON<Participant>(KEYS.participant, {});
+    const parsedFeedback = readJSON<Record<string, unknown>>(KEYS.feedback, {});
+    setAnswers(parsedAnswers);
+    if (parsedParticipant.fullName) setName(parsedParticipant.fullName.split(" ")[0]);
+
+    const existingId = localStorage.getItem(KEYS.submittedId);
+    if (existingId) {
+      setSubmittedId(existingId);
+      setSaved(true);
+      return;
     }
+
+    const id = crypto.randomUUID();
+    const durationMs = getDurationMs();
+    const record = {
+      id,
+      submittedAt: new Date().toISOString(),
+      durationMs,
+      durationReadable: durationMs != null ? formatDuration(durationMs) : null,
+      participant: parsedParticipant,
+      answers: parsedAnswers,
+      feedback: parsedFeedback,
+    };
+    try {
+      const archive = JSON.parse(localStorage.getItem(KEYS.archive) || "[]");
+      archive.push(record);
+      localStorage.setItem(KEYS.archive, JSON.stringify(archive));
+      localStorage.setItem(KEYS.submittedId, id);
+      setSubmittedId(id);
+      setSaved(true);
+    } catch {
+      /* ignore */
+    }
+    supabase
+      .from("submissions")
+      .insert({
+        id,
+        submitted_at: record.submittedAt,
+        duration_ms: durationMs,
+        participant: parsedParticipant,
+        answers: parsedAnswers,
+        feedback: parsedFeedback,
+      })
+      .then(({ error }) => {
+        if (error) console.error("Supabase submit failed:", error.message);
+      });
   }, []);
 
-  const summary = buildSummary(answers);
+  useEffect(() => {
+    if (!ended) return;
+    setCreditsPhase("scrolling");
+   }, [ended]);
+
+  function handleCreditsScrollEnd() {
+    setCreditsPhase("empty");
+    const t2 = setTimeout(() => setCreditsPhase("nudge"), 60000);
+    return () => clearTimeout(t2);
+  }
+
+  const summary = useMemo(() => buildSummary(answers), [answers]);
+
+  const lines = useMemo(() => {
+    const out: { prompt: string; value: string }[] = [];
+    for (const c of assessment.chapters) {
+      for (const q of c.questions) {
+        const raw = answers[q.id];
+        if (raw === undefined) continue;
+        let displayValue = String(raw);
+        if (q.type === "likert") {
+          const match = q.scale.find((s) => s.value === raw);
+          if (match) displayValue = match.label;
+        }
+        out.push({ prompt: q.prompt, value: displayValue });
+      }
+    }
+    return out;
+  }, [answers, assessment]);
+
+  const hasFeedback = !!readJSON<Record<string, unknown> | null>(KEYS.feedback, null);
+
+  function finishAndClear() {
+    clearProgress();
+    window.location.href = "/";
+  }
+
+  if (ended) {
+    return (
+      <div className="crt min-h-screen relative overflow-hidden bg-[color:var(--irish)]">
+        <HomeButton />
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="credits-reel">
+            {[forest, lake, mountain, cottage, forest, lake, mountain, cottage].map((src, i) => (
+              <div key={i} className="credits-frame">
+                <img src={src} alt="" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-[color:var(--irish)]/55" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <main className="relative z-10 max-w-xl mx-auto px-3 sm:px-4 py-8">
+          <section className="relative h-[78vh] overflow-hidden border-[3px] border-[color:var(--mac)] bg-[color:var(--irish)]/40">
+            {creditsPhase === "scrolling" && (
+              <div className="credits-text" onAnimationEnd={handleCreditsScrollEnd}>
+                <p className="font-pixel text-[14px] text-[color:var(--mac)] text-center mb-6">
+                  ✦ YOUR REFLECTION ✦
+                </p>
+                <div className="px-4 mb-10 text-center">
+                  <p className="text-[20px] text-white leading-[1.4]">{summary}</p>
+                </div>
+
+                <p className="font-pixel text-[12px] text-[color:var(--mac)] text-center mb-6">
+                  ✦ YOUR ANSWERS ✦
+                </p>
+                {lines.map((l, i) => (
+                  <div key={i} className="text-center mb-5 px-4">
+                    <p className="font-pixel text-[9px] text-[color:var(--mac)]/90 mb-1">{l.prompt}</p>
+                    <p className="text-[20px] text-white">{l.value}</p>
+                  </div>
+                ))}
+
+                <div className="mt-10 mb-2 text-center">
+                  <p className="font-pixel text-[14px] text-[color:var(--mac)] mb-4">✦ CREDITS ✦</p>
+                  <p className="font-pixel text-[10px] text-white/90">A PSYCHQUEST JOURNEY</p>
+                  <p className="text-[22px] text-white mt-2">Crafted by one and only king the saviour or our lego land ME</p>
+                  <p className="font-pixel text-[10px] text-white/80 mt-6">WITH GRATITUDE TO</p>
+                  <p className="text-[20px] text-white">the AI that helped build this world</p>
+                  <p className="font-pixel text-[10px] text-white/80 mt-6">AND, MOST OF ALL</p>
+                  <p className="text-[20px] text-white">you, traveler — thank you for walking the path</p>
+                  <p className="font-pixel text-[10px] text-white/60 mt-10">— fin —</p>
+                </div>
+              </div>
+            )}
+
+            {creditsPhase === "nudge" && (
+              <div className="absolute inset-0 flex items-center justify-center px-4">
+                <div className="dialogue-box max-w-md !p-5 text-center">
+                  <p className="font-pixel text-[11px] text-[color:var(--fire)] mb-2">★ INNKEEPER</p>
+                  <p className="text-[20px] text-[color:var(--irish)] leading-[1.4]">
+                    Wow, you've got some free time, traveler? It's already ended — go on, leave whenever you like.
+                  </p>
+                </div>
+              </div>
+            )}
+
+          
+          </section>
+        </main>
+      </div>
+    );
+  }
 
   return (
-    <div className="crt min-h-screen relative overflow-hidden">
-      <img src={cottage} alt="" className="absolute inset-0 w-full h-full object-cover" />
-      <div className="absolute inset-0 bg-[color:var(--irish)]/55" />
+    <div className="crt min-h-screen relative overflow-hidden bg-[color:var(--irish)]">
+      <HomeButton />
 
-      <main className="relative z-10 max-w-2xl mx-auto px-4 py-12">
-        <div className="text-center mb-6">
-          <p className="font-pixel text-[10px] text-[color:var(--mac)] drop-shadow-[2px_2px_0_#663025]">
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="credits-reel">
+          {[forest, lake, mountain, cottage, forest, lake, mountain, cottage].map((src, i) => (
+            <div key={i} className="credits-frame">
+              <img src={src} alt="" className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-[color:var(--irish)]/55" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <main className="relative z-10 max-w-xl mx-auto px-3 sm:px-4 py-8 sm:py-10">
+        <div className="text-center mb-5">
+          <p className="font-pixel text-[11px] sm:text-[12px] text-[color:var(--mac)] drop-shadow-[2px_2px_0_#663025]">
             ✦ JOURNEY COMPLETE ✦
           </p>
-          <h1 className="font-pixel text-white text-[20px] sm:text-[28px] drop-shadow-[3px_3px_0_#663025] mt-3">
+          <h1 className="font-pixel text-white text-[18px] sm:text-[24px] drop-shadow-[3px_3px_0_#663025] mt-3 leading-snug">
             Welcome to the hearth, {name}.
           </h1>
         </div>
 
-        <div className="dialogue-box">
-          <p className="font-pixel text-[10px] text-[color:var(--fire)] mb-3">★ INNKEEPER</p>
-          <p className="text-[22px] leading-[1.5] text-[color:var(--irish)]">
-            You've walked the whole path. Thank you for sharing your reflections —
-            they belong to you alone.
+        <div className="dialogue-box !p-4 sm:!p-5">
+          <p className="font-pixel text-[11px] text-[color:var(--fire)] mb-2">★ INNKEEPER</p>
+          <p className="text-[20px] sm:text-[22px] leading-[1.4] text-[color:var(--irish)]">
+            You've walked the whole path. Your reflections have been safely tucked
+            into the innkeeper's journal.
           </p>
 
-          <div className="mt-6 pixel-panel-sm !bg-[color:var(--mac)]/60">
+          <div className="mt-4 pixel-panel-sm !bg-[color:var(--mac)]/60 !p-3">
             <p className="font-pixel text-[10px] text-[color:var(--irish)] mb-2">YOUR REFLECTION</p>
-            <p className="text-[20px] text-[color:var(--irish)] leading-[1.5]">{summary}</p>
+            <p className="text-[18px] sm:text-[20px] text-[color:var(--irish)] leading-[1.4]">{summary}</p>
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-3">
-            <button onClick={() => downloadCSV(answers)} className="pixel-btn">⬇ Download CSV</button>
-            <Link to="/" className="pixel-btn pixel-btn-ghost">↻ Start Over</Link>
+          {saved && submittedId && (
+            <p className="mt-3 font-pixel text-[9px] text-[color:var(--irish)]/70">
+              ✓ Submitted · #{submittedId.slice(0, 8)}
+            </p>
+          )}
+
+          <div className="mt-5 flex flex-wrap gap-3">
+            {!hasFeedback && (
+              <Link to="/feedback" className="pixel-btn">✎ Give Feedback</Link>
+            )}
+           <button onClick={() => { clearProgress(); setEnded(true);
+
+           }} 
+           className="pixel-btn pixel-btn-ghost" >
+            End ✓ </button>
           </div>
         </div>
       </main>
@@ -77,21 +252,9 @@ function buildSummary(a: Answers): string {
   return `Across the woods, the lake, and the ridge, your answers felt ${tone}.${value} Whatever the next season holds, may it find you well.`;
 }
 
-function downloadCSV(answers: Answers) {
-  const rows: string[] = ["question_id,prompt,response"];
-  for (const c of ASSESSMENT.chapters) {
-    for (const q of c.questions) {
-      const v = answers[q.id] ?? "";
-      const prompt = q.prompt.replace(/"/g, '""');
-      const val = String(v).replace(/"/g, '""');
-      rows.push(`"${q.id}","${prompt}","${val}"`);
-    }
-  }
-  const blob = new Blob([rows.join("\n")], { type: "text/csv" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "psychquest-responses.csv";
-  a.click();
-  URL.revokeObjectURL(url);
+function formatDuration(ms: number): string {
+  const s = Math.floor(ms / 1000);
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}m ${rem}s`;
 }
