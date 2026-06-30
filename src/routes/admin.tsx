@@ -4,7 +4,7 @@ import * as XLSX from "xlsx";
 import { HomeButton } from "@/components/HomeButton";
 import { ASSESSMENT as DEFAULT_ASSESSMENT } from "@/lib/assessment";
 import type { Question, Chapter } from "@/lib/assessment";
-import { KEYS, readJSON, saveCustomQuestions, resetCustomQuestions, loadAssessment, type CustomQuestionsMap } from "@/lib/storage";
+import { KEYS, readJSON, saveCustomQuestions, resetCustomQuestions, loadAssessment, type CustomQuestionsMap, fetchAssessment } from "@/lib/storage";
 import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/admin")({
@@ -75,8 +75,8 @@ function Admin() {
     } else alert("Wrong passphrase.");
   }
 
-  function downloadExcel() {
-    const assessment = loadAssessment();
+  async function downloadExcel() {
+    const assessment = await fetchAssessment();
     const qList = assessment.chapters.flatMap((c) => c.questions);
     const rows = records.map((r) => {
       const p = r.participant || {};
@@ -244,8 +244,7 @@ function QuestionEditor() {
   const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
-    const merged = loadAssessment();
-    setChapters(merged.chapters);
+    fetchAssessment(). then ((merged) => setChapters(merged.chapters);
   }, []);
 
   function update(chapterIdx: number, questions: Question[]) {
@@ -256,14 +255,14 @@ function QuestionEditor() {
   function saveAll() {
     const map: CustomQuestionsMap = {};
     for (const c of chapters) map[c.id] = c.questions;
-    saveCustomQuestions(map);
+    await saveCustomQuestions(map);
     setDirty(false);
-    alert("Questions saved. New travelers will see them.");
+    alert("Questions saved. ALL devices will now see them.");
   }
 
-  function resetAll() {
+  async function resetAll() {
     if (!confirm("Reset all questions to the original defaults?")) return;
-    resetCustomQuestions();
+    await resetCustomQuestions();
     setChapters(DEFAULT_ASSESSMENT.chapters);
     setDirty(false);
   }

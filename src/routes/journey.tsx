@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { type Answers } from "@/lib/assessment";
 import { HomeButton } from "@/components/HomeButton";
-import { KEYS, readJSON, writeJSON, startTimerIfNeeded, loadAssessment } from "@/lib/storage";
+import { KEYS, readJSON, writeJSON, startTimerIfNeeded, loadAssessment,fetchAssessment } from "@/lib/storage";
 
 export const Route = createFileRoute("/journey")({
   head: () => ({
@@ -18,7 +18,10 @@ type Flat = { chapterIdx: number; qIdx: number };
 
 function Journey() {
   const navigate = useNavigate();
-  const assessment = useMemo(() => loadAssessment(), []);
+  const [assessment = setAssessment] = useState(() => loadAssessment());
+  useEffect (() => {
+    fetchAssessment(). then (setAssessment);
+  } , []);
   const [answers, setAnswers] = useState<Answers>({});
   const [pos, setPos] = useState<Flat>({ chapterIdx: 0, qIdx: 0 });
   const [fade, setFade] = useState(false);

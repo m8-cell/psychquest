@@ -1,7 +1,5 @@
-// Centralized local persistence for PsychQuest.
-// Everything lives in localStorage so progress survives reloads / Home button.
-
 import { ASSESSMENT as DEFAULT_ASSESSMENT, type Chapter, type Question, type Answers } from "./assessment";
+import { supabase } from "./supabase";
 
 export const KEYS = {
   participant: "pq_participant",
@@ -63,12 +61,11 @@ export function clearProgress() {
   }
 }
 
-// ---------------- Question overrides ----------------
+// ---------------- Question overrides (Supabase-backed) ----------------
 
-export type CustomQuestionsMap = Record<string, Question[]>; // chapterId -> questions list (replaces default)
+export type CustomQuestionsMap = Record<string, Question[]>;
 
-export function loadAssessment(): typeof DEFAULT_ASSESSMENT {
-  const overrides = readJSON<CustomQuestionsMap>(KEYS.customQuestions, {});
+function mergeAssessment(overrides: CustomQuestionsMap): typeof DEFAULT_ASSESSMENT {
   if (!overrides || Object.keys(overrides).length === 0) return DEFAULT_ASSESSMENT;
   const chapters: Chapter[] = DEFAULT_ASSESSMENT.chapters.map((c) =>
     overrides[c.id] ? { ...c, questions: overrides[c.id] } : c,
@@ -76,12 +73,56 @@ export function loadAssessment(): typeof DEFAULT_ASSESSMENT {
   return { ...DEFAULT_ASSESSMENT, chapters };
 }
 
-export function saveCustomQuestions(map: CustomQuestionsMap) {
-  writeJSON(KEYS.customQuestions, map);
+// Synchronous, instant version — used for first paint so the app never blocks.
+// Falls back to defaults; gets upgraded once fetchAssessment() resolves.
+export function loadAssessment(): typeof DEFAULT_ASSESSMENT {
+  const overrides = readJSON<CustomQuestionsMap>(KEYS.customQuestions, {});
+  return mergeAssessment(overrides);
 }
 
-export function resetCustomQuestions() {
+// Async version — fetches the latest custom questions from Supabase,
+// caches them locally, and returns the merged assessment.
+export async function fetchAssessment(): Promise<typeof DEFAULT_ASSESSMENT> {
+  const { data, error } = await supabase.from("questions").select("*");
+  if (error || !data) {
+    console.error("Failed to fetch questions from Supabase:", error?.message);
+    return loadAssessment();
+  }
+
+  const overrides: CustomQuestionsMap = {};
+  for (const row of data) {
+    const chapterId = row.chapter_id as string;
+    const question = row.data as Question;
+    if (!overrides[chapterId]) overrides[chapterId] = [];
+    overrides[chapterId].push(question);
+  }
+
+  writeJSON(KEYS.customQuestions, overrides);
+  return mergeAssessment(overrides);
+}
+
+export async function saveCustomQuestions(map: CustomQuestionsMap) {
+  writeJSON(KEYS.customQuestions, map);
+
+  const allQuestions: { id: string; chapter_id: string; data: Question }[] = [];
+  for (const [chapterId, questions] of Object.entries(map)) {
+    for (const q of questions) {
+      allQuestions.push({ id: q.id, chapter_id: chapterId, data: q });
+    }
+  }
+
+  await supabase.from("questions").delete().neq("id", "");
+
+  if (allQuestions.length > 0) {
+    const { error } = await supabase.from("questions").insert(allQuestions);
+    if (error) console.error("Failed to save questions to Supabase:", error.message);
+  }
+}
+
+export async function resetCustomQuestions() {
   if (typeof window !== "undefined") localStorage.removeItem(KEYS.customQuestions);
+  const { error } = await supabase.from("questions").delete().neq("id", "");
+  if (error) console.error("Failed to reset questions in Supabase:", error.message);
 }
 
 export type { Answers };
