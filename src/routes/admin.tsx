@@ -244,7 +244,7 @@ function QuestionEditor() {
   const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
-    fetchAssessment(). then ((merged) => setChapters(merged.chapters);
+    fetchAssessment(). then ((merged) => setChapters(merged.chapters));
   }, []);
 
   function update(chapterIdx: number, questions: Question[]) {
@@ -252,7 +252,7 @@ function QuestionEditor() {
     setDirty(true);
   }
 
-  function saveAll() {
+  async function saveAll() {
     const map: CustomQuestionsMap = {};
     for (const c of chapters) map[c.id] = c.questions;
     await saveCustomQuestions(map);

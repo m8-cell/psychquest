@@ -228,9 +228,9 @@ function Complete() {
           )}
 
           <div className="mt-5 flex flex-wrap gap-3">
-            {!hasFeedback && (
+            {/*!hasFeedback && (
               <Link to="/feedback" className="pixel-btn">✎ Give Feedback</Link>
-            )}
+            )*/}
            <button onClick={() => { clearProgress(); setEnded(true);
 
            }} 

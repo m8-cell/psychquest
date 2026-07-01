@@ -18,7 +18,7 @@ type Flat = { chapterIdx: number; qIdx: number };
 
 function Journey() {
   const navigate = useNavigate();
-  const [assessment = setAssessment] = useState(() => loadAssessment());
+  const [assessment , setAssessment] = useState(() => loadAssessment());
   useEffect (() => {
     fetchAssessment(). then (setAssessment);
   } , []);
@@ -88,7 +88,7 @@ function Journey() {
         setShowChapterIntro(true);
         setFade(false);
       } else {
-        setShowRestStop(true);
+        navigate({ to: "/complete" }); // this hides the feedback popup
       }
     }, 280);
   }
