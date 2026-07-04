@@ -18,7 +18,7 @@ export const Route = createFileRoute("/admin")({
   component: Admin,
 });
 
-const ADMIN_PASS = "innkeeper";
+const ADMIN_PASS = import.meta.env.VITE_ADMIN_PASS ?? "innkeeper";
 
 type Submission = {
   id: string;
