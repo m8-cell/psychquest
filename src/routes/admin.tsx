@@ -39,7 +39,18 @@ function Admin() {
   const [tab, setTab] = useState<Tab>("data");
 
   useEffect(() => {
-    if (sessionStorage.getItem(KEYS.adminOk) === "1") setOk(true);
+    const loginTime = sessionStorage.getItem("pq_admin_login_time");
+    const isOk = sessionStorage.getItem(KEYS.adminOk) === "1";
+    if (isOk && loginTime) {
+      const elapsed = Date.now() - Number(loginTime);
+      const thirtyMinutes = 30 * 60 * 1000;
+      if (elapsed < thirtyMinutes) {
+        setOk(true);
+      } else {
+        sessionStorage.removeItem(KEYS.adminOk);
+        sessionStorage.removeItem("pq_admin_login_time");
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -71,8 +82,9 @@ function Admin() {
     e.preventDefault();
     if (pass === ADMIN_PASS) {
       sessionStorage.setItem(KEYS.adminOk, "1");
+      sessionStorage.setItem("pq_admin_login_time", String(Date.now()));
       setOk(true);
-    } else alert("Wrong passphrase.");
+    } else alert("Nice try, don't do that.");
   }
 
   async function downloadExcel() {
@@ -124,6 +136,7 @@ function Admin() {
 
   function logout() {
     sessionStorage.removeItem(KEYS.adminOk);
+    sessionStorage.removeItem("pq_admin_login_time");
     setOk(false);
     setPass("");
   }
