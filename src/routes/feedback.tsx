@@ -1,8 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HomeButton } from "@/components/HomeButton";
 import cottage from "@/assets/scene-cottage.jpg";
 import catMeme from "@/assets/cat.gif";
+import laughSound from "@/assets/cat-laugh-meme-1.mp3";
 import { KEYS, writeJSON } from "@/lib/storage";
 
 export const Route = createFileRoute("/feedback")({
@@ -22,6 +23,14 @@ function Feedback() {
   const [step, setStep] = useState<Step>("single");
   const [data, setData] = useState<Record<string, string>>({});
   const [openText, setOpenText] = useState("");
+
+  useEffect(() => {
+    if (step !== "single_yes") return;
+    const audio = new Audio(laughSound);
+    audio.volume = 0.7;
+    audio.play().catch(() => {});
+    return () => { audio.pause(); audio.currentTime = 0; };
+  }, [step]);
 
   function save(k: string, v: string) {
     setData((d) => ({ ...d, [k]: v }));
