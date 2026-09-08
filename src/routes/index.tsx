@@ -91,7 +91,7 @@ function Landing() {
           {[
             { icon: "✿", title: "Gentle Pace", body: "There's no time limit." },
             { icon: "♡", title: "No Scoring", body: "No right or wrong, no leaderboards." },
-            { icon: "✦", title: "Private", body: "Your answers stay with you." },
+            { icon: "✦", title: "Private", body: "Your answers stay with you and with us." },
           ].map((f) => (
             <div key={f.title} className="pixel-panel-sm text-center">
               <div className="font-pixel text-[18px] text-[color:var(--fire)] anim-float">{f.icon}</div>
@@ -145,17 +145,11 @@ function AboutBody() {
     <div className="space-y-3 text-[18px] sm:text-[19px] text-[color:var(--irish)] leading-[1.55]">
       <p>Welcome and thank you for participating in this assessment.</p>
       <p>
-        This study is being conducted by <strong>K</strong>, a Master of Arts (M.A.)
-        Applied Psychology student in AMITY UNIVERSITY RAIPUR, as part of an academic research project. The purpose of this
-        research is to examine the relationship between user engagement, interest, enjoyment,
-        motivation, and overall experience while completing a psychological assessment presented
+         This study is being conducted by <strong>K</strong>, a Master of Arts (M.A.) Applied Psychology student in AMITY UNIVERSITY RAIPUR, as part of an academic research project. The purpose of this research is to examine the relationship between user engagement, interest, enjoyment, motivation, and overall experience while completing a psychological assessment presented
         in a gamified format.
       </p>
       <p>
-        Traditional psychological assessments are often presented in a standard questionnaire
-        format. This research aims to explore whether incorporating game-like elements into an
-        assessment can influence participants' interest, engagement, attention, motivation, and
-        overall assessment experience.
+        Traditional psychological assessments are often presented in a standard questionnaire format. This research aims to explore whether incorporating game-like elements into an assessment can influence participants' interest, engagement, attention, motivation, and overall assessment experience.
       </p>
       <p>
         Your participation will contribute to a better understanding of how gamification can be

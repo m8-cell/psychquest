@@ -77,8 +77,8 @@ function Intake() {
             <Field label="Gender (optional)">
               <select className="pixel-input" value={form.gender} onChange={(e) => update("gender", e.target.value)}>
                 <option value="">Prefer not to say</option>
-                <option>Woman</option>
-                <option>Man</option>
+                <option>Female</option>
+                <option>Male</option>
                 <option>Non-binary</option>
                 <option>Self-describe</option>
               </select>
