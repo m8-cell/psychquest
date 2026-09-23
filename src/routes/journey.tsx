@@ -102,6 +102,11 @@ function Journey() {
   }
 
   function continueForward() {
+    if (!question) return;
+  // If question hasn't been answered, mark it as SKIPPED
+  if (answers[question.id] === undefined) {
+    persistAnswers({ ...answers, [question.id]: "SKIPPED" });
+  }
     advance();
   }
 
