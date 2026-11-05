@@ -41,6 +41,15 @@ function Complete() {
     if (existingId) {
       setSubmittedId(existingId);
       setSaved(true);
+      if (Object.keys(parsedFeedback).length > 0) {
+    supabase
+      .from("submissions")
+      .update({ feedback: parsedFeedback })
+      .eq("id", existingId)
+      .then(({ error }) => {
+        if (error) console.error("Feedback update failed:", error.message);
+      });
+  }
       return;
     }
 
