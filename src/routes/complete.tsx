@@ -46,8 +46,9 @@ function Complete() {
       .from("submissions")
       .update({ feedback: parsedFeedback })
       .eq("id", existingId)
-      .then(({ error }) => {
-        if (error) console.error("Feedback update failed:", error.message);
+      .select()
+      .then(({ data,error }) => {
+         console.error("Feedback update:", { data ,error});
       });
   }
       return;
