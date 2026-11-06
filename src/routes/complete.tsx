@@ -166,9 +166,9 @@ function Complete() {
                 <div className="mt-10 mb-2 text-center">
                   <p className="font-pixel text-[14px] text-[color:var(--mac)] mb-4">✦ CREDITS ✦</p>
                   <p className="font-pixel text-[10px] text-white/90">A PSYCHQUEST JOURNEY</p>
-                  <p className="text-[22px] text-white mt-2">Crafted by one and only king the saviour or our lego land ME</p>
+                  <p className="text-[22px] text-white mt-2">Crafted by MY TWO BRAINS Cells with Pure Luck and Zero Planning</p>
                   <p className="font-pixel text-[10px] text-white/80 mt-6">WITH GRATITUDE TO</p>
-                  <p className="text-[20px] text-white">the AI that helped build this world</p>
+                  <p className="text-[20px] text-white"> Nobody in particular. i did everythig and..... the AI that helped build this world</p>
                   <p className="font-pixel text-[10px] text-white/80 mt-6">AND, MOST OF ALL</p>
                   <p className="text-[20px] text-white">you, traveler — thank you for walking the path</p>
                   <p className="font-pixel text-[10px] text-white/60 mt-10">— fin —</p>

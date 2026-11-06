@@ -47,7 +47,7 @@ export const ASSESSMENT: { title: string; intro: string; chapters: Chapter[] } =
     {
       id: "forest",
       title: "Chapter I — The Whispering Woods",
-      subtitle: "Where you notice how you feel day to day.",
+      subtitle: "Where you begin to notice the kinds of violent scenes you encounter",
       scene: forest,
       questions: [
         { id: "f1", type: "likert", prompt: "I generally feel calm and at ease.", scale: LIKERT_5 },
@@ -63,7 +63,7 @@ export const ASSESSMENT: { title: string; intro: string; chapters: Chapter[] } =
     {
       id: "lake",
       title: "Chapter II — The Mirror Lake",
-      subtitle: "Where you look at how you relate to others.",
+      subtitle: "Where you reflect on difficult events you encounter through social media.",
       scene: lake,
       questions: [
         { id: "l1", type: "likert", prompt: "I feel understood by the people close to me.", scale: LIKERT_5 },
@@ -79,7 +79,7 @@ export const ASSESSMENT: { title: string; intro: string; chapters: Chapter[] } =
     {
       id: "mountain",
       title: "Chapter III — The Starlit Ridge",
-      subtitle: "Where you consider what matters to you.",
+      subtitle: "Where you notice the impact of words ,actions and experinces shown in the media.",
       scene: mountain,
       questions: [
         { id: "m1", type: "likert", prompt: "I have a clear sense of what is important to me.", scale: LIKERT_5 },
