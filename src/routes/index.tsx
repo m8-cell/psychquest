@@ -145,7 +145,7 @@ function AboutBody() {
     <div className="space-y-3 text-[18px] sm:text-[19px] text-[color:var(--irish)] leading-[1.55]">
       <p>Welcome and thank you for participating in this assessment.</p>
       <p>
-         This study is being conducted by <strong>K</strong>, a Master of Arts (M.A.) Applied Psychology student in AMITY UNIVERSITY RAIPUR, as part of an academic research project. The purpose of this research is to examine the relationship between user engagement, interest, enjoyment, motivation, and overall experience while completing a psychological assessment presented
+         This study is being conducted by <strong>KHUSHMAN MINJ</strong>, a Master of Arts (M.A.) Applied Psychology student in AMITY UNIVERSITY RAIPUR Chhattisgarh (batch 2025-27), as part of an academic research project. The purpose of this research is to examine the relationship between user engagement, interest, enjoyment, motivation, and overall experience while completing a psychological assessment presented
         in a gamified format.
       </p>
       <p>
@@ -164,8 +164,8 @@ function AboutBody() {
       </p>
       <p className="font-pixel text-[11px] text-[color:var(--fire)] mt-4">ABOUT THE STUDENT</p>
       <p>
-        <strong>K</strong>
-        <br />Master of Arts (M.A.) in Applied Psychology
+        <strong>KHUSHMAN MINJ</strong>
+        <br />Master of Arts (M.A.) in Applied Psychology batch 2025-27
         <br />Academic Research Study on Gamified Psychological Assessment and User Engagement
       </p>
       <p className="italic">Thank you for your valuable participation and contribution to psychological research.</p>
