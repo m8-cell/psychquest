@@ -92,7 +92,7 @@ function Journey() {
         if (pos.chapterIdx === 1) setShowRestStop(true);
         setFade(false);
       } else {
-        setShowRestStop(true); // this shows the feedback popup
+        navigate({ to: "/complete"}); // this shows the feedback popup
       }
     }, 280);
   }
@@ -125,7 +125,7 @@ function Journey() {
       <RestStop
         scene={chapter.scene}
         onYes={() => navigate({ to: "/feedback" })}
-        onLater={() => navigate({ to: "/complete" })}
+        onLater={() => setShowRestStop(false)}
       />
     );
   }
