@@ -89,6 +89,7 @@ function Journey() {
       } else if (pos.chapterIdx + 1 < assessment.chapters.length) {
         persistPos({ chapterIdx: pos.chapterIdx + 1, qIdx: 0 });
         setShowChapterIntro(true);
+        if (pos.chapterIdx === 1) setShowRestStop(true);
         setFade(false);
       } else {
         setShowRestStop(true); // this shows the feedback popup
