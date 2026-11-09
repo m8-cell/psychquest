@@ -32,11 +32,11 @@ export type Chapter = {
 };
 
 const LIKERT_5 = [
-  { value: 1, label: "Strongly Disagree" },
-  { value: 2, label: "Disagree" },
-  { value: 3, label: "Neutral" },
-  { value: 4, label: "Agree" },
-  { value: 5, label: "Strongly Agree" },
+  { value: 1, label: "Never" },
+  { value: 2, label: "Rarely" },
+  { value: 3, label: "Sometimes" },
+  { value: 4, label: "Often" },
+  { value: 5, label: "Always" },
 ];
 
 export const ASSESSMENT: { title: string; intro: string; chapters: Chapter[] } = {
