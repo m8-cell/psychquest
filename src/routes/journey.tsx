@@ -28,6 +28,7 @@ function Journey() {
   const [showChapterIntro, setShowChapterIntro] = useState(true);
   const [hydrated, setHydrated] = useState(false);
   const [showRestStop, setShowRestStop] = useState(false);
+  const [showMediaNote, setShowMediaNote] = useState(false);
 
   useEffect(() => {
     if (!readJSON(KEYS.participant, null)) {
@@ -39,6 +40,8 @@ function Journey() {
     if (savedPos) {
       setPos(savedPos);
       setShowChapterIntro(savedPos.qIdx === 0);
+    } else {
+      setShowMediaNote(true);
     }
     startTimerIfNeeded();
     setHydrated(true);
@@ -111,6 +114,10 @@ function Journey() {
   }
 
   if (!hydrated || !chapter) return null;
+
+  if (showMediaNote) {
+    return <MediaNote scene={chapter.scene} onContinue={() => setShowMediaNote(false)} />;
+  }
 
   if (showRestStop) {
     return (
@@ -231,6 +238,32 @@ function TextInput({ question, onSubmit, initial }: { question: { placeholder?: 
     </div>
   );
 }
+
+function MediaNote({ scene, onContinue }: { scene: string; onContinue: () => void }) {
+  return (
+    <div className="crt min-h-screen relative overflow-hidden">
+      <img src={scene} alt="" className="absolute inset-0 w-full h-full object-cover" />
+      <div className="absolute inset-0 bg-[color:var(--irish)]/45" />
+      <HomeButton />
+      <div className="relative z-10 min-h-screen flex items-center justify-center px-4">
+        <div className="dialogue-box max-w-md sm:max-w-lg !p-5">
+          <p className="font-pixel text-[11px] text-[color:var(--fire)] mb-2">★ BEFORE YOU BEGIN</p>
+          <p className="text-[20px] sm:text-[22px] leading-[1.4] text-[color:var(--irish)]">
+            Take a moment to think about how much media violence is part of your life.
+            That including films, television, online videos, social media and video games, Please indicate how often you encounter each type of content.
+          </p>
+          <p className="mt-3 text-[18px] sm:text-[20px] leading-[1.4] text-[color:var(--irish)]/85">
+            There are no right or wrong answers. Just answer honestly.
+          </p>
+          <div className="mt-5">
+            <button className="pixel-btn" onClick={onContinue}>I'm ready ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function RestStop({ scene, onYes, onLater }: { scene: string; onYes: () => void; onLater: () => void }) {
   return (
     <div className="crt min-h-screen relative overflow-hidden">
