@@ -250,7 +250,7 @@ function MediaNote({ scene, onContinue }: { scene: string; onContinue: () => voi
           <p className="font-pixel text-[11px] text-[color:var(--fire)] mb-2">★ BEFORE YOU BEGIN</p>
           <p className="text-[20px] sm:text-[22px] leading-[1.4] text-[color:var(--irish)]">
             Take a moment to think about how much media violence is part of your life.
-            That including films, television, online videos, social media and video games, Please indicate how often you encounter each type of content.
+            That includes films, television, online videos, social media and video games, Please indicate how often you encounter each type of content.
           </p>
           <p className="mt-3 text-[18px] sm:text-[20px] leading-[1.4] text-[color:var(--irish)]/85">
             There are no right or wrong answers. Just answer honestly.
