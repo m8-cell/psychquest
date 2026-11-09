@@ -221,7 +221,7 @@ function LearnBody() {
       <p>All personal information and assessment responses will be treated confidentially. Data will be stored securely and used only for research and educational purposes.</p>
 
       <p className="font-pixel text-[11px] text-[color:var(--fire)] mt-3">ABOUT THE STUDENT</p>
-      <p><strong>K</strong> — Psychology Student</p>
+      <p><strong>Khushman minj</strong> — MA Applied Psychology</p>
       <p className="italic">Thank you for contributing to this research.</p>
     </div>
   );
