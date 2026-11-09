@@ -91,7 +91,7 @@ function Journey() {
         setShowChapterIntro(true);
         setFade(false);
       } else {
-        navigate({ to: "/complete" }); // this hides the feedback popup
+        setShowRestStop(true); // this shows the feedback popup
       }
     }, 280);
   }
