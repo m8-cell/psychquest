@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import creditsMusic from "@/assets/credits-music.mp3";
 import forest from "@/assets/scene-forest.jpg";
 import lake from "@/assets/scene-lake.jpg";
 import mountain from "@/assets/scene-mountain.jpg";
@@ -30,6 +31,28 @@ function Complete() {
   const [ended, setEnded] = useState(false);
   const [creditsPhase, setCreditsPhase] = useState<"scrolling" | "empty" | "nudge" | "catWalking">("scrolling");
 
+  const musicRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    return () => { musicRef.current?.pause(); musicRef.current = null; };
+  }, []);
+
+  function startMusic() {
+    const audio = new Audio(creditsMusic);
+    audio.volume = 0;
+    audio.loop = true;
+    audio.play().catch(() => {});
+    musicRef.current = audio;
+
+    const TARGET_VOLUME = 0.4;
+    let v = 0;
+    const fade = setInterval(() => {
+      v = Math.min(TARGET_VOLUME, v + 0.04);
+      audio.volume = v;
+      if (v >= TARGET_VOLUME) clearInterval(fade);
+    }, 150);
+  }
+
   useEffect(() => {
     const parsedAnswers = readJSON<Answers>(KEYS.answers, {});
     const parsedParticipant = readJSON<Participant>(KEYS.participant, {});
@@ -42,15 +65,15 @@ function Complete() {
       setSubmittedId(existingId);
       setSaved(true);
       if (Object.keys(parsedFeedback).length > 0) {
-    supabase
-      .from("submissions")
-      .update({ feedback: parsedFeedback })
-      .eq("id", existingId)
-      .select()
-      .then(({ data,error }) => {
-         console.error("Feedback update:", { data ,error});
-      });
-  }
+        supabase
+          .from("submissions")
+          .update({ feedback: parsedFeedback })
+          .eq("id", existingId)
+          .select()
+          .then(({ error }) => {
+            if (error) console.error("Feedback update failed:", error.message);
+          });
+      }
       return;
     }
 
@@ -241,11 +264,12 @@ function Complete() {
             {!hasFeedback && (
               <Link to="/feedback" className="pixel-btn">✎ Give Feedback</Link>
             )}
-           <button onClick={() => { clearProgress(); setEnded(true);
-
-           }} 
-           className="pixel-btn pixel-btn-ghost" >
-            End ✓ </button>
+            <button
+              onClick={() => { clearProgress(); setEnded(true); startMusic(); }}
+              className="pixel-btn pixel-btn-ghost"
+            >
+              End ✓
+            </button>
           </div>
         </div>
       </main>

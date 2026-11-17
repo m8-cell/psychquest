@@ -39,13 +39,13 @@ function Feedback() {
   function finish() {
     const payload = { ...data, openFeedback: openText.trim() };
     writeJSON(KEYS.feedback, payload);
-    navigate({ to: "/complete" });
+    navigate({ to: "/journey" });
   }
   
   function skipOpen() {
     const payload = { ...data, openFeedback: "" };
     writeJSON(KEYS.feedback, payload);
-    navigate({ to: "/complete" });
+    navigate({ to: "/journey" });
   }
 
   return (
