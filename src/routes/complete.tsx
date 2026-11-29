@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import creditsMusic from "@/assets/credits-music.mp3";
+import creditsMusic from "@/assets/credits-music.wav";
 import forest from "@/assets/scene-forest.jpg";
 import lake from "@/assets/scene-lake.jpg";
 import mountain from "@/assets/scene-mountain.jpg";
@@ -38,11 +38,13 @@ function Complete() {
   }, []);
 
   function startMusic() {
-    const audio = new Audio(creditsMusic);
-    audio.volume = 0;
-    audio.loop = true;
-    audio.play().catch(() => {});
-    musicRef.current = audio;
+  if (musicRef.current) return;
+  const audio = new Audio(creditsMusic);
+  audio.volume = 0;
+  audio.loop = true;
+  audio.play().catch((e) => console.error("Credits music failed:", e));
+  audio.onerror = () => console.error("Credits music load error:", audio.error?.code, creditsMusic);
+  musicRef.current = audio;
 
     const TARGET_VOLUME = 0.4;
     let v = 0;

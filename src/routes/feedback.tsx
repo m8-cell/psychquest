@@ -18,9 +18,10 @@ export const Route = createFileRoute("/feedback")({
 
 type Step = "single" | "single_quip" | "single_yes" | "fun" | "fun_quip" | "open";
 
+const SHOW_FUN_QUESTIONS = false; // Set to true to show the fun questions, false to skip them;
 function Feedback() {
   const navigate = useNavigate();
-  const [step, setStep] = useState<Step>("single");
+  const [step, setStep] = useState<Step>(SHOW_FUN_QUESTIONS ?"single" : "open");
   const [data, setData] = useState<Record<string, string>>({});
   const [openText, setOpenText] = useState("");
 
