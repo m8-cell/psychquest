@@ -32,7 +32,7 @@ How to Access
 
 Visit the application:
 
-[Insert your deployed PsychQuest URL here]
+[https://psychquest.vercel.app/]
 
 Installation and Setup
 
